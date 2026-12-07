@@ -1,0 +1,49 @@
+.voice-page { min-height: 100vh; }
+.voice-content { width: min(100% - 48px, 760px); margin: auto; padding: clamp(58px, 10vh, 112px) 0; }
+.voice-content > h1, .voice-state h1, .voice-session-title { margin: 0; font-family: 'Manrope', sans-serif; font-size: clamp(48px, 7vw, 76px); font-weight: 500; line-height: 1.03; letter-spacing: -4px; }
+.voice-content > h1 em, .voice-state h1 em, .voice-session-title em { font-weight: 400; }
+.voice-description { max-width: 560px; margin: 25px 0 0; color: #696963; font-size: 14px; line-height: 1.8; }
+.voice-private-note { display: flex; align-items: center; gap: 10px; margin: 27px 0 23px; color: #777770; font-size: 11px; }
+.voice-primary, .voice-secondary, .voice-stop { min-height: 47px; display: inline-flex; align-items: center; justify-content: center; gap: 10px; padding: 0 19px; border: 1px solid #111; background: #111; color: white; font: 500 11px 'DM Sans', sans-serif; cursor: pointer; transition: background .16s ease, color .16s ease; }
+.voice-primary:hover, .voice-stop:hover { background: #33332f; }
+.voice-secondary { margin-top: 25px; border-color: #d6d6d1; background: transparent; color: #33332e; }
+.voice-secondary:hover { background: white; }
+.voice-state { min-height: 365px; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; }
+.voice-state-mark { width: 48px; height: 48px; display: grid; place-items: center; margin-bottom: 28px; border: 1px solid #d9d9d3; color: #55554f; }
+.voice-state-mark.is-pulsing { animation: voice-pulse 1.8s ease-in-out infinite; }
+.voice-state h1 { font-size: clamp(40px, 6vw, 58px); letter-spacing: -2.8px; }
+.voice-state > p { max-width: 500px; margin: 15px 0 0; color: #696963; font-size: 13px; line-height: 1.8; }
+.voice-session { width: 100%; }
+.voice-session-heading { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 13px 0; border-top: 1px solid #deded9; border-bottom: 1px solid #deded9; color: #777770; font-size: 9px; letter-spacing: .9px; }
+.voice-session-heading > div, .voice-session-heading p { display: flex; align-items: center; gap: 9px; margin: 0; }
+.voice-live-mark { width: 7px; height: 7px; border-radius: 50%; background: #55554f; }
+.voice-session-title { margin-top: 38px; font-size: clamp(42px, 6vw, 62px); }
+.voice-wave { height: 68px; display: flex; align-items: center; justify-content: center; gap: 5px; margin: 32px auto; }
+.voice-wave i { width: 2px; height: 12px; background: #777770; animation: voice-wave 1.2s ease-in-out infinite alternate; }
+.voice-wave i:nth-child(4n + 1) { animation-delay: -.7s; }
+.voice-wave i:nth-child(4n + 2) { animation-delay: -.3s; }
+.voice-wave i:nth-child(4n + 3) { animation-delay: -.9s; }
+.voice-transcript { min-height: 118px; max-height: 250px; overflow: auto; padding: 17px 0; border-top: 1px solid #deded9; border-bottom: 1px solid #deded9; }
+.voice-transcript-empty { color: #92928c; font-size: 11px; }
+.voice-line { margin: 0 0 14px; color: #44443f; font-size: 12px; line-height: 1.7; }
+.voice-line:last-child { margin-bottom: 0; }
+.voice-line span { display: block; margin-bottom: 3px; color: #85857f; font-size: 8px; font-weight: 600; letter-spacing: .8px; text-transform: uppercase; }
+.voice-line-coach span { color: #33332f; }
+.voice-controls { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-top: 18px; }
+.voice-controls > span { display: inline-flex; align-items: center; gap: 8px; color: #6f6f69; font-size: 10px; }
+.voice-stop { min-height: 41px; padding: 0 14px; }
+.voice-state .assessment-back-link { margin-top: 18px; }
+@keyframes voice-wave { from { height: 8px; } to { height: 37px; } }
+@keyframes voice-pulse { 0%, 100% { border-color: #d9d9d3; } 50% { border-color: #777770; } }
+@media (max-width: 600px) {
+  .voice-content { width: calc(100% - 40px); padding: 56px 0; }
+  .voice-content > h1 { font-size: clamp(43px, 12vw, 60px); letter-spacing: -2.8px; }
+  .voice-session-heading { align-items: flex-start; flex-direction: column; gap: 7px; }
+  .voice-session-title { font-size: clamp(40px, 11vw, 54px); letter-spacing: -2.6px; }
+  .voice-controls { align-items: flex-start; flex-direction: column; }
+  .voice-stop { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .voice-state-mark.is-pulsing, .voice-wave i { animation: none; }
+  .voice-primary, .voice-secondary, .voice-stop { transition: none; }
+}

@@ -573,3 +573,139 @@ If another Claude session starts, it must be able to continue using this file an
 **Known validation limit:** No browser automation package or installed browser is available here, so actual click/keyboard flows and visual overflow at 320, 375, 768, and 1024 px were not measured in a browser. Responsive styles, labelled controls, Back/Continue handlers, and reduced-motion behavior are present in code and compile successfully.
 
 **Next milestone:** Implement the separate spoken assessment as real functionality, including an explicit audio permission and capture experience and an honest assessment pipeline. Do not present the self-selected level as verified.
+
+---
+
+## 11. MILESTONE 3A — BACKEND FOUNDATION
+
+**Status:** Implemented. The React landing page and onboarding screens were not redesigned or modified. The only frontend tooling adjustment is excluding `backend/**` from ESLint traversal because the frontend lint command should not scan Python files or local Python environment artifacts.
+
+### Backend architecture and endpoints
+
+- Added a standalone FastAPI service under `backend/app/` with Pydantic Settings, API route modules, and a Gemini Live token service.
+- `GET /api/health` returns backend status.
+- `POST /api/voice/session-token` uses the official Google Gen AI Python SDK to request an ephemeral token using `GEMINI_API_KEY`. It constrains the configured model, one use, audio responses, and session resumption. Session start expires after 60 seconds; token expiry is 15 minutes. The response contains the temporary token plus model/API-version/expiry metadata only.
+- Live traffic is intended to connect directly from the browser to Gemini over WebSockets in the next milestone; FastAPI does not proxy audio.
+- CORS accepts only the configured `FRONTEND_ORIGIN`, without credentials. No automatic retry is configured (SDK max attempts is one).
+
+### Files added
+
+- `backend/app/__init__.py`
+- `backend/app/main.py`
+- `backend/app/core/__init__.py`, `backend/app/core/config.py`
+- `backend/app/api/__init__.py`, `backend/app/api/routes/__init__.py`, `health.py`, `voice.py`
+- `backend/app/services/__init__.py`, `backend/app/services/gemini_live.py`
+- `backend/tests/__init__.py`, `backend/tests/test_api.py`
+- `backend/requirements.txt`, `backend/.env.example`, `backend/.gitignore`, `backend/README.md`
+
+### Files modified
+
+- `eslint.config.js` excludes the backend directory from frontend ESLint scans.
+- `SPEAKUP_CONTEXT.md` records this milestone and handoff.
+
+### Dependencies and configuration
+
+- Backend requirements: FastAPI, Uvicorn, Pydantic Settings, Google Gen AI SDK, pytest, and HTTPX.
+- The test environment used Python 3.14 and Google Gen AI SDK 2.34.0 (installed in ignored `backend/.venv`; other test dependencies were already available in the environment). Requirements are declared in `backend/requirements.txt` for a normal isolated Python 3.11+ setup.
+- Environment variables: `GEMINI_API_KEY`, `GEMINI_LIVE_MODEL` (default `gemini-4-live`), `FRONTEND_ORIGIN` (default `http://localhost:5173`), and `ENVIRONMENT` (default `development`). `.env` is ignored; `.env.example` contains placeholders only.
+- No real Gemini key was configured and no Google API call was made. Availability of `gemini-4-live` in the user's AI Studio project remains to be checked manually.
+
+### Validation
+
+- `backend/.venv/Scripts/python.exe -m pytest -q -p no:cacheprovider .\tests` from `backend/`: **7 passed**. Tests cover health, invalid origin configuration, missing key, mocked successful token creation and SDK constraints, mocked Gemini auth failure, safe token generation failure/no key leakage, and CORS origin restriction.
+- `npm run build`: **passed**.
+- `npm run lint`: **passed**.
+- `git diff --check`: **no whitespace errors** (Git reports standard LF-to-CRLF notices for `eslint.config.js`).
+
+### Security limits and remaining work
+
+- The token endpoint is unauthenticated and has no rate limiting. It logs a development-only warning and is not production-ready. Add real user authentication and rate limiting before public exposure. CORS alone does not protect the endpoint.
+- No WebSocket client, browser audio capture, backend audio proxy, or assessment behavior was implemented.
+- Exact next milestone at Milestone 3A: **Milestone 3B (completed in section 12).**
+
+---
+
+## 12. MILESTONE 3B - REALTIME GEMINI LIVE VOICE
+
+**Status:** Implemented in the frontend code. The approved landing page and onboarding screens were preserved. The existing `/onboarding/assessment` route now hosts the live voice experience. No commit or push was made.
+
+### Implementation
+
+- Replaced only the assessment placeholder with an introductory screen, microphone permission flow, connecting/active/error/ended states, retry and stop controls, transcript area, listening/speaking status, and a responsive SpeakUp-styled layout.
+- Requests microphone access only after Start is clicked. Audio capture uses `public/audio-capture.worklet.js` to downmix/resample to mono PCM16 little-endian 16 kHz and sends roughly 100 ms chunks directly to Gemini using `sendRealtimeInput`.
+- Gemini audio parts are decoded as PCM16 little-endian 24 kHz and scheduled through a single Web Audio playback queue. An interruption stops queued audio. Input/output transcription events populate the page transcript.
+- The page requests `POST http://localhost:8000/api/voice/session-token`; it does not persist or log the returned ephemeral token. The permanent API key remains in the backend. Live SDK configuration uses the returned model, `v1beta`, AUDIO responses, optional session-resumption handles, and a concise coach instruction.
+- Captures resumable handles when available. A retry creates a fresh one-use token and can resume from the prior handle; there is no automatic reconnect loop. Stop and unmount release the microphone, worklet, playback sources, audio contexts, and Live session.
+- The Google SDK is dynamically imported when starting a conversation so it is not loaded on the landing page.
+
+### Files created
+
+- `public/audio-capture.worklet.js`
+- `src/voice/VoiceExperience.tsx`
+- `src/voice/audioUtils.ts`, `src/voice/sessionToken.ts`, `src/voice/liveSession.ts`
+- `src/voice/voice.css`
+- `src/voice/audioUtils.test.ts`
+- `vitest.config.ts`
+
+### Files modified
+
+- `src/pages/AssessmentIntroPage.tsx` now renders the isolated voice experience.
+- `package.json` and `package-lock.json` add the Google SDK, Vitest, and the test command. Installed versions at implementation: `@google/genai` **3.7.0** (satisfies the 3.2.0+ requirement) and Vitest **5.1.2**.
+- `SPEAKUP_CONTEXT.md` records this implementation and handoff. Existing uncommitted Milestone 3A backend and ESLint changes were already present before this milestone and were preserved.
+
+### Validation
+
+- `npm run build`: **passed**. Vite produced separate frontend and SDK chunks; no size warning.
+- `npm run lint`: **passed**.
+- `npm test`: **7 passed**. Tests cover PCM16 conversion, base64 round-trip, mocked token endpoint success/failure/config validation, SDK configuration passed to a mocked connector, and mocked connection failure. No real Gemini calls or credentials are used.
+- `backend/.venv/Scripts/python.exe -m pytest -q -p no:cacheprovider .\tests` from `backend/`: **7 passed**.
+- `git diff --check`: **passed** (Git emits only standard CRLF conversion notices).
+- Browser automation was not performed, but the user manually verified the live browser experience at `/onboarding/assessment`: microphone capture, audible Gemini response, continued two-way conversation, both sides of transcription, interruption of AI speech by user speech, and Stop ending the session and releasing the microphone all passed.
+
+### Manual real-conversation check
+
+1. Confirm `backend/.env` contains a valid server-side `GEMINI_API_KEY` and that `GEMINI_LIVE_MODEL=gemini-4-live` is available in that Google AI Studio project. Never copy the key to the frontend.
+2. In PowerShell at the repository root run `Set-Location .\backend`, `..\.venv\Scripts\Activate.ps1`, then `python -m uvicorn app.main:app --reload`.
+3. In another PowerShell at the repository root run `npm run dev`.
+4. Open the Vite URL on `http://localhost:5173`, navigate to onboarding summary and choose Continue, or open `http://localhost:5173/onboarding/assessment` directly.
+5. Select **Start conversation**, grant microphone access, speak after the coach greeting, confirm audio/transcript and listening/speaking status, then select **Stop conversation**. Also try a denied permission and a stopped backend to check the retry message.
+
+### Limitations and next milestone
+
+- The token endpoint remains unauthenticated and rate-unlimited for local development; do not expose it publicly without authentication and rate limiting.
+- The implementation intentionally produces no score, CEFR result, pronunciation measurement, evaluation report, or stored conversation history. The transcript is in-memory for the current page session only.
+- The experience currently assumes the local backend URL `http://localhost:8000`; a deployment-specific, non-secret API base URL setting should be added when deployment is planned.
+- Exact next milestone: **Milestone 3C - design and implement a consent-based post-conversation transcript review and feedback flow, with explicit boundaries around what can and cannot be inferred from transcript/audio.**
+
+---
+
+## 13. MILESTONE 3B FINAL REVIEW
+
+**Review result:** The user reports all listed manual browser checks passed. The permanent Gemini API key was not found in frontend source or generated frontend assets. `backend/.env` exists, remains ignored by `backend/.gitignore`, and is not tracked by Git. Its contents were not read.
+
+### Review changes
+
+- `src/voice/VoiceExperience.tsx`: register the microphone AudioContext for cleanup before constructing the playback context, guard message handling after unmount, and safely stop/clean up if streaming sends or playback decoding fail. Removed a duplicated connection guard.
+- Landing page, onboarding screens, routing, and the working audio architecture were not changed.
+
+### Verified architecture and behavior
+
+- Browser requests `POST http://localhost:8000/api/voice/session-token`; permanent credentials remain in FastAPI configuration. The browser passes only the returned ephemeral token to `@google/genai` and does not persist or log it.
+- `@google/genai` 3.7.0 connects using backend-returned model metadata and `v1beta`; audio enters directly over Live API as mono PCM16 little-endian 16 kHz and returns as PCM16 little-endian 24 kHz. FastAPI does not proxy audio.
+- AudioWorklet capture, scheduled playback, interruption queue clearing, input/output transcripts, session resumption metadata, and microphone/audio context/session cleanup are implemented.
+- The development token endpoint remains unauthenticated and rate-unlimited. Do not expose it publicly until authentication and rate limiting exist. No assessment score, CEFR result, pronunciation score, or conversation persistence is implemented.
+
+### Final review validation
+
+- `npm run build`: **passed**.
+- `npm run lint`: **passed**.
+- `npm test`: **7 passed** using mocked token/session connections; no real Gemini calls or credentials.
+- From `backend/`, `..\.venv\Scripts\python.exe -m pytest -q -p no:cacheprovider .\tests`: **7 passed**.
+- `git diff --check`: **passed** (only standard Git LF/CRLF notices).
+- Manual browser/Gemini checks are user-reported, not automated. Six reported checks passed: capture, audible response, continued turns, both transcript sides, interruption, and stop/microphone release.
+
+### Git checkpoint
+
+- Current branch is `main`, tracking `origin/main`; no commit or push was made.
+- Milestone 3A backend files are still untracked in the current working tree. Include the backend source, tests, requirements, README, `.gitignore`, and `.env.example` with the Milestone 3B checkpoint. The ignored `backend/.env` must remain excluded.
+- Next milestone remains **Milestone 3C: consent-based post-conversation transcript review and feedback, with clear limits on transcript/audio inference**.
