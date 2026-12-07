@@ -503,3 +503,73 @@ If another Claude session starts, it must be able to continue using this file an
 **Commands/results:** `npm run build` — passed; `npm run lint` — passed; Vite SSR markup check — all expected sample copy present and zero broken in-page anchor targets.
 
 **Next specific task:** Design and implement the first onboarding step(s), beginning with an explicit product decision about onboarding entry and practice goals.
+
+### Milestone 2 checkpoint — Stage 1: routing and shell
+
+**Completed:** Added React Router routes for `/`, `/onboarding`, and `/onboarding/assessment`. Landing-page content/styles remain intact; only Start speaking and Get started CTAs now navigate to onboarding. Added the onboarding frame, progress indicator, welcome screen, typed draft model, local-storage hook, validation scaffold, and clearly labelled assessment-not-ready destination.
+
+**Files created:** `src/pages/OnboardingPage.tsx`, `src/pages/AssessmentIntroPage.tsx`, `src/onboarding/Onboarding.css`, `src/onboarding/types/onboarding.ts`, `src/onboarding/data/options.ts`, `src/onboarding/useOnboardingDraft.ts`, `src/onboarding/validation.ts`, `src/onboarding/components/OnboardingFrame.tsx`, `src/onboarding/steps/WelcomeStep.tsx`.
+
+**Files modified:** `src/main.tsx`, `src/App.tsx`, `src/components/Navbar.tsx`, `src/sections/Hero.tsx`, `src/sections/FinalCTA.tsx`, `SPEAKUP_CONTEXT.md`.
+
+**Verification:** `npm run build` passes. Full form screens and interaction validation remain to be implemented.
+
+**Next task:** Implement profile fields and multi-select goals with required-field validation.
+
+### Milestone 2 checkpoint — Stage 2: profile and goals
+
+**Completed:** Added first name, native language suggestions/free entry, optional other languages, and all nine requested multi-select goals. Required profile fields and at least one goal are validated before continuing. Draft updates are persisted locally.
+
+**Files created:** `src/onboarding/steps/ProfileStep.tsx`, `src/onboarding/steps/GoalsStep.tsx`.
+
+**Files modified:** `src/pages/OnboardingPage.tsx`, `src/onboarding/Onboarding.css`, `SPEAKUP_CONTEXT.md`.
+
+**Verification:** `npm run build` and `npm run lint` pass.
+
+**Remaining:** Challenges, self-selected level, completion summary, and responsive validation.
+
+**Next task:** Implement the challenges and self-assessment steps.
+
+### Milestone 2 checkpoint — Stage 3: challenges and self-assessment
+
+**Completed:** Added all ten challenge choices, optional free text, all six learner-friendly level descriptions, and a clear disclaimer that the selected level is self-reported and not verified. Goal/challenge selections use accessible labelled checkboxes; level uses a labelled radio group. Level selection is required; challenges may be skipped.
+
+**Files created:** `src/onboarding/steps/ChallengesStep.tsx`, `src/onboarding/steps/LevelStep.tsx`.
+
+**Files modified:** `src/pages/OnboardingPage.tsx`, `src/onboarding/Onboarding.css`, `SPEAKUP_CONTEXT.md`.
+
+**Verification:** `npm run build` and `npm run lint` pass.
+
+**Remaining:** Personalized summary, assessment handoff, final responsive/refresh/navigation checks.
+
+**Next task:** Implement the completion summary and assessment introduction navigation.
+
+### Milestone 2 checkpoint — Stage 4: summary and assessment handoff
+
+**Completed:** Added a personalized summary for name/profile, goals, challenges (including optional text), and self-selected level. Summary Edit actions jump to their corresponding saved steps. Continue opens `/onboarding/assessment`, which clearly labels spoken assessment as a future stage and states no audio/result exists.
+
+**Files created:** `src/onboarding/steps/SummaryStep.tsx`.
+
+**Files modified:** `src/pages/OnboardingPage.tsx`, `src/onboarding/Onboarding.css`, `SPEAKUP_CONTEXT.md`.
+
+**Verification:** `npm run build` and `npm run lint` pass.
+
+**Remaining:** Final responsive and interaction validation, direct route checks, persistence verification, and handoff update.
+
+**Next task:** Validate all onboarding step states, local draft persistence and route behavior; fix any issues.
+
+### Milestone 2 handoff — onboarding experience complete
+
+**Completed:** Six-step onboarding flow (welcome, profile, goals, challenges, self-selected level, personalized summary), editable summary, local draft persistence, and a separate spoken-assessment next-stage screen. Added React Router routes for `/`, `/onboarding`, and `/onboarding/assessment`. Landing page remains as approved; only its Start speaking/Get started CTA destinations changed to `/onboarding`.
+
+**Files created:** `src/pages/OnboardingPage.tsx`, `src/pages/AssessmentIntroPage.tsx`; `src/onboarding/Onboarding.css`, `useOnboardingDraft.ts`, `validation.ts`; `src/onboarding/components/OnboardingFrame.tsx`; `src/onboarding/data/options.ts`; `src/onboarding/types/onboarding.ts`; `src/onboarding/steps/WelcomeStep.tsx`, `ProfileStep.tsx`, `GoalsStep.tsx`, `ChallengesStep.tsx`, `LevelStep.tsx`, `SummaryStep.tsx`.
+
+**Files modified:** `src/main.tsx`, `src/App.tsx`, `src/components/Navbar.tsx`, `src/sections/Hero.tsx`, `src/sections/FinalCTA.tsx`, `SPEAKUP_CONTEXT.md`.
+
+**Current behavior:** Required first name/native language, one or more goals, and self-selected level are validated. Challenges and other languages are optional. Back/Continue and summary Edit actions preserve answers. Draft answers and current step are stored under `speakup.onboarding.v1` in local storage. Storage parsing is defensive. The assessment page explicitly says the assessment is not available and no results were generated. No auth, backend, database, microphone capture, or AI assessment was added. No dependencies were installed.
+
+**Validation results:** `npm run build` passed; `npm run lint` passed; `git diff --check` found no whitespace errors (Git reported its normal LF-to-CRLF notices). Rendered-route smoke checks confirmed all six step states, restored profile data, validation behavior, landing page anchors, and assessment disclaimer. Production preview returned HTTP 200 and the app shell for `/`, `/onboarding`, and `/onboarding/assessment`.
+
+**Known validation limit:** No browser automation package or installed browser is available here, so actual click/keyboard flows and visual overflow at 320, 375, 768, and 1024 px were not measured in a browser. Responsive styles, labelled controls, Back/Continue handlers, and reduced-motion behavior are present in code and compile successfully.
+
+**Next milestone:** Implement the separate spoken assessment as real functionality, including an explicit audio permission and capture experience and an honest assessment pipeline. Do not present the self-selected level as verified.

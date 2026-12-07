@@ -1,5 +1,6 @@
 import { motion, useReducedMotion } from 'framer-motion'
 import { ArrowDown, ArrowUpRight, Mic } from 'lucide-react'
+import { Link } from 'react-router-dom'
 
 const bars = [10, 19, 13, 28, 17, 34, 20, 13, 25, 38, 18, 27, 14, 32, 20, 11, 24, 36, 16, 28, 13, 20, 31, 15, 24, 11, 35, 19, 27, 14, 22, 10, 30, 17, 25, 12, 20, 33, 15, 27, 11, 22]
 
@@ -36,7 +37,7 @@ export function Hero() {
           <h1>Find your voice.<br /><em>Express yourself.</em></h1>
           <p className="hero-description">Build confidence, improve your fluency, and become a better speaker through natural conversations with your personal AI speaking coach.</p>
           <div className="hero-actions">
-            <a className="button button-dark" href="#practice">Start speaking <ArrowUpRight size={16} aria-hidden="true" /></a>
+            <Link className="button button-dark" to="/onboarding">Start speaking <ArrowUpRight size={16} aria-hidden="true" /></Link>
             <a className="text-link" href="#how-it-works">Explore how it works <ArrowDown size={15} aria-hidden="true" /></a>
           </div>
         </motion.div>
